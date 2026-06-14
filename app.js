@@ -16,6 +16,7 @@ const foto = document.getElementById('foto')
 const senha = document.getElementById('senha')
 const table = document.querySelector('tbody#lista-contatos')
 const btnSalvar = document.getElementById('botao-cadastrar')
+let idcontato = null
 
 function criarLinha(contato) {
 
@@ -71,6 +72,17 @@ function criarLinha(contato) {
     tr.appendChild(tdEmail)
     tr.appendChild(tdBotoes)
 
+    btnAtualizar.addEventListener('click', async function () {
+        idcontato = contato.id
+
+        nome.value = contato.nome
+        telefone.value = contato.telefone
+        email.value = contato.email
+        foto.value = contato.foto
+
+        btnAtualizar.textContent = 'Atualizar'
+    })
+
     btnDeletar.addEventListener('click', async function () {
 
         await deleteContato(contato.id)
@@ -85,7 +97,7 @@ function criarLinha(contato) {
 async function carregarContatos() {
 
     // remove todos os contatos antigos da tabela
-    table.innerHTML = ''
+    table.replaceChildren()
 
     const contatos = await getContatos()
 
@@ -102,7 +114,22 @@ btnSalvar.addEventListener('click', async () => {
         telefone: telefone.value
     }
 
-    await postContato(contato)
+    if (idcontato == null) {
+        const novoContato = await postContato(contato)
+        criarLinha(novoContato)
+    } else {
+        await putContato(idcontato, contato)
+        idcontato = null
+        btnSalvar.textContent = 'Salvar'
+
+        await carregarContatos()
+    }
+
+    nome.value = ''
+    telefone.value = ''
+    email.value = ''
+    foto.value = ''
+    senha.value = ''
 })
 
 carregarContatos()
